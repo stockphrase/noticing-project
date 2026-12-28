@@ -37,8 +37,8 @@ export default function RegisterPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!firstName.trim() || !lastName.trim()) {
-      setError("Please enter your name.");
+    if (firstName.trim().length < 2 || lastName.trim().length < 2) {
+      setError("Please enter your full first and last name (at least 2 letters each).");
       return;
     }
     setLoading(true);

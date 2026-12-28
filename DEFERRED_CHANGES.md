@@ -1,5 +1,7 @@
 # Deferred changes
 
+**Status (2026-12-28): items 1 and 2 below are implemented (uncommitted until reviewed).** Item 2 decision: hard-require two words (each at least 2 characters) in the register API and form. `seed-admin.js` ("Alan") is intentionally exempt (instructor account). Existing single-name students still need a manual fix. The dead root `middleware.ts` was deleted and `/browse` now awaits `searchParams` (Next 16).
+
 Bugs/improvements found while testing during the teaching term. Nothing here
 gets implemented until the term ends — this is a staging list only.
 

@@ -2,10 +2,10 @@
 // Returns the currently active term (if any). Public — used by the map.
 
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getActiveTerm } from "@/lib/terms";
 
 export async function GET() {
-  const term = await prisma.term.findFirst({ where: { status: "active" } });
+  const term = await getActiveTerm();
   if (!term) return NextResponse.json(null, { status: 404 });
   return NextResponse.json(term);
 }

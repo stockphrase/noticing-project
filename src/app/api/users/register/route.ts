@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { isValidDisplayName } from "@/lib/validateDisplayName";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,6 +11,13 @@ export async function POST(req: NextRequest) {
 
     if (!username || !email || !displayName || !password) {
       return NextResponse.json({ error: "All fields are required" }, { status: 400 });
+    }
+
+    if (!isValidDisplayName(displayName)) {
+      return NextResponse.json(
+        { error: "Please enter your first and last name." },
+        { status: 400 }
+      );
     }
 
     if (password.length < 8) {

@@ -2,7 +2,8 @@
 // Public directory of all spots, filterable by term and searchable.
 
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { getBrowsableTerms } from "@/lib/terms";
+import { getTermSpots } from "@/lib/spots";
 import styles from "./browse.module.css";
 
 interface SearchParams { term?: string; q?: string; }
@@ -10,40 +11,16 @@ interface SearchParams { term?: string; q?: string; }
 export default async function BrowsePage({
   searchParams,
 }: {
-  searchParams: SearchParams;
+  searchParams: Promise<SearchParams>;
 }) {
-  const terms = await prisma.term.findMany({
-    where: { status: { in: ["active", "archived"] } },
-    orderBy: { createdAt: "desc" },
-  });
+  const { term, q } = await searchParams;
+  const terms = await getBrowsableTerms();
 
   const activeTerm = terms.find((t) => t.status === "active");
-  const selectedTermId = searchParams.term ?? activeTerm?.id ?? terms[0]?.id;
+  const selectedTermId = term ?? activeTerm?.id ?? terms[0]?.id;
 
   const spots = selectedTermId
-    ? await prisma.spot.findMany({
-        where: {
-          termId: selectedTermId,
-          ...(searchParams.q
-            ? {
-                OR: [
-                  { name: { contains: searchParams.q } },
-                  { user: { displayName: { contains: searchParams.q } } },
-                ],
-              }
-            : {}),
-        },
-        include: {
-          user: { select: { displayName: true } },
-          _count: { select: { entries: true } },
-          entries: {
-            take: 1,
-            orderBy: { createdAt: "desc" },
-            select: { createdAt: true },
-          },
-        },
-        orderBy: { createdAt: "asc" },
-      })
+    ? await getTermSpots(selectedTermId, { search: q, order: "asc" })
     : [];
 
   function daysSince(d: Date) {
@@ -96,7 +73,7 @@ export default async function BrowsePage({
             <input
               type="text"
               name="q"
-              defaultValue={searchParams.q ?? ""}
+              defaultValue={q ?? ""}
               placeholder="Search spots or observers…"
               style={{ fontSize: 13, maxWidth: 260 }}
             />
@@ -108,7 +85,7 @@ export default async function BrowsePage({
           <p className="small muted" style={{ paddingTop: 40 }}>
             {terms.length === 0
               ? "No terms have started yet."
-              : searchParams.q
+              : q
               ? "No spots match that search."
               : "No spots claimed yet this term."}
           </p>

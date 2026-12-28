@@ -4,24 +4,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import { isInsideCampus } from "@/lib/geofence";
+import { getActiveTerm } from "@/lib/terms";
+import { getTermSpots } from "@/lib/spots";
 
 // GET /api/spots?termId=xxx
-// Returns all spots for a term, with entry count and owner info.
+// Returns spots for a term (defaults to the active term), with entry count and owner info.
 export async function GET(req: NextRequest) {
-  const termId = req.nextUrl.searchParams.get("termId");
-
-  const where = termId ? { termId } : {};
-
-  const spots = await prisma.spot.findMany({
-    where,
-    include: {
-      user: { select: { displayName: true } },
-      _count: { select: { entries: true } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
-  return NextResponse.json(spots);
+  const termId =
+    req.nextUrl.searchParams.get("termId") ?? (await getActiveTerm())?.id;
+  if (!termId) return NextResponse.json([]);
+  return NextResponse.json(await getTermSpots(termId));
 }
 
 // POST /api/spots

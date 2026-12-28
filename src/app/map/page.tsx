@@ -31,6 +31,7 @@ export default function MapPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [activeTerm, setActiveTerm] = useState<string | null>(null);
+  const [termLoaded, setTermLoaded] = useState(false);
 
   useEffect(() => {
     let map: any;
@@ -62,6 +63,7 @@ export default function MapPage() {
       const termData = termRes.ok ? await termRes.json() : null;
       setSpots(spotsData);
       setActiveTerm(termData?.id ?? null);
+      setTermLoaded(true);
 
       // Pin icon factory
       const makeIcon = (mine: boolean) =>
@@ -156,6 +158,11 @@ export default function MapPage() {
                 Click any pin to read that person's journal.
               </p>
             </div>
+            {termLoaded && !activeTerm && (
+              <div className="notice notice--info small" style={{ margin: 16 }}>
+                No term is currently active, so there are no spots to show.
+              </div>
+            )}
             <div className={styles.spotList}>
               {spots.map((s) => (
                 <Link key={s.id} href={`/spot/${s.id}`} className={styles.spotItem}>
